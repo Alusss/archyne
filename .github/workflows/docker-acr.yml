@@ -1,0 +1,68 @@
+name: Build ARM64 image for ACR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancel older builds of the same branch so `latest` converges on the newest commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    name: Build linux/arm64 and push to ACR
+    runs-on: ubuntu-24.04-arm
+    environment: "阿里云ACR"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Validate ACR credentials
+        env:
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME || secrets.AK }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD || secrets.SK }}
+        run: |
+          if [ -z "$ACR_USERNAME" ] || [ -z "$ACR_PASSWORD" ]; then
+            echo "::error::Missing ACR credentials. Set AK/SK (or ACR_USERNAME/ACR_PASSWORD) in the 阿里云ACR environment."
+            exit 1
+          fi
+          case "$ACR_USERNAME" in
+            LTAI*)
+              echo "::error::AK looks like an Alibaba Cloud AccessKey ID (LTAI...). ACR docker login needs the Aliyun account name as username and the ACR registry password as password, not an AccessKey pair."
+              exit 1
+              ;;
+          esac
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Alibaba Cloud ACR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: registry.cn-hangzhou.aliyuncs.com
+          username: ${{ secrets.ACR_USERNAME || secrets.AK }}
+          password: ${{ secrets.ACR_PASSWORD || secrets.SK }}
+
+      - name: Compute commit-short tag
+        id: meta
+        run: echo "short=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push ARM64 image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          provenance: false
+          tags: |
+            registry.cn-hangzhou.aliyuncs.com/vincas/archyne:latest
+            registry.cn-hangzhou.aliyuncs.com/vincas/archyne:${{ steps.meta.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/Alusss/archyne
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.short }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

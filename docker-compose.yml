@@ -2,6 +2,8 @@ services:
   archyne:
     # 替换为你的阿里云 ACR 镜像地址；当前为 华东1（杭州） vincas 命名空间。
     image: registry.cn-hangzhou.aliyuncs.com/vincas/archyne:latest
+    # 目标 CasaOS 为 ARM64；镜像由 GitHub Actions 或 scripts/build-arm64.sh 构建并推送。
+    platform: linux/arm64
     container_name: archyne
     restart: unless-stopped
     ports:

@@ -97,17 +97,29 @@ npm run desktop:build  # Windows installer (NSIS) into release/
 ### Docker / CasaOS
 
 This fork ships a lightweight Nginx image (`Dockerfile`, `.dockerignore`,
-`nginx.conf`), a CasaOS-ready `docker-compose.yml`, and a full Alibaba Cloud
-ACR + CasaOS guide in [`DOCKER.md`](DOCKER.md).
+`nginx.conf`), a CasaOS-ready `docker-compose.yml`, an ARM64 build script
+(`scripts/build-arm64.sh`), and a full Alibaba Cloud ACR + CasaOS guide in
+[`DOCKER.md`](DOCKER.md).
 
 - Image: `registry.cn-hangzhou.aliyuncs.com/vincas/archyne:latest`
+- Target platform: `linux/arm64`.
+- `push` to `main` triggers `.github/workflows/docker-acr.yml`, which builds
+  on GitHub's ARM64 runner and pushes `latest` plus a `commit-short` tag to
+  ACR. The job uses the `阿里云ACR` environment with ACR registry credentials
+  in `AK` / `SK` (or `ACR_USERNAME` / `ACR_PASSWORD`). Disable ACR personal
+  edition's code-change auto-build first, otherwise it can overwrite `latest`
+  with an amd64 image.
 - If your ACR namespace/repository differs, replace the `image:` value in
   `docker-compose.yml` with
   `registry.cn-hangzhou.aliyuncs.com/<namespace>/<repository>:latest`.
+- `scripts/build-arm64.sh` remains as a manual local fallback:
+
+  ```sh
+  docker login --username=<Aliyun account> registry.cn-hangzhou.aliyuncs.com
+  ./scripts/build-arm64.sh
+  ```
 - Quick start: `docker compose up -d`, then open `http://<host>:8080`.
-- ACR personal edition builds `latest` automatically from the fork's `main`
-  branch and targets `linux/amd64`; see `DOCKER.md` for the ACR setup, tag
-  limitations, updates, and rollback.
+- See `DOCKER.md` for the full workflow, updates, Watchtower, and rollback.
 
 There is no backend: the web build is static files, the desktop app is the
 same build in an Electron window, and diagrams live in your files. Opening a
