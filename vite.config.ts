@@ -68,7 +68,9 @@ function xyflowSource(pkg: "react" | "system"): string {
 
 export default defineConfig({
   // Relative base so the build also works from file:// (Electron shell).
-  base: "./",
+  // The Docker build overrides it with "/" so nested SPA fallback routes can
+  // load their assets from the site root.
+  base: process.env.ARCHYNE_BASE ?? "./",
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), serviceWorker()],
   resolve: {

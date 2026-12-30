@@ -1,0 +1,11 @@
+services:
+  archyne:
+    # 替换为你的阿里云 ACR 镜像地址；当前为 华东1（杭州） vincas 命名空间。
+    image: registry.cn-hangzhou.aliyuncs.com/vincas/archyne:latest
+    container_name: archyne
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    labels:
+      # 仅配合 Watchtower --label-enable 使用，便于只自动更新本容器。
+      com.centurylinklabs.watchtower.enable: "true"

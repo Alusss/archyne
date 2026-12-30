@@ -1,0 +1,33 @@
+# Version control / editor metadata
+.git
+.gitignore
+.github
+.vscode
+.editorconfig
+
+# Local dependencies and previous build output
+node_modules
+dist
+dist-host
+dist-mcp
+release
+.vscode-test
+.smoke-profile
+e2e-out
+export-e2e*.png
+export-e2e*.pdf
+import-e2e*.png
+*-server.log
+*.local
+*.local.md
+*.tsbuildinfo
+sbom.json
+package.json.before-pack
+
+# Secrets must never enter the build context
+.env
+.env.*
+
+# Documentation and editor-extension assets are not part of the web build
+docs
+extensions

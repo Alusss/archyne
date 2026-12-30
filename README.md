@@ -94,6 +94,21 @@ npm run desktop        # desktop app (Electron shell around the build)
 npm run desktop:build  # Windows installer (NSIS) into release/
 ```
 
+### Docker / CasaOS
+
+This fork ships a lightweight Nginx image (`Dockerfile`, `.dockerignore`,
+`nginx.conf`), a CasaOS-ready `docker-compose.yml`, and a full Alibaba Cloud
+ACR + CasaOS guide in [`DOCKER.md`](DOCKER.md).
+
+- Image: `registry.cn-hangzhou.aliyuncs.com/vincas/archyne:latest`
+- If your ACR namespace/repository differs, replace the `image:` value in
+  `docker-compose.yml` with
+  `registry.cn-hangzhou.aliyuncs.com/<namespace>/<repository>:latest`.
+- Quick start: `docker compose up -d`, then open `http://<host>:8080`.
+- ACR personal edition builds `latest` automatically from the fork's `main`
+  branch and targets `linux/amd64`; see `DOCKER.md` for the ACR setup, tag
+  limitations, updates, and rollback.
+
 There is no backend: the web build is static files, the desktop app is the
 same build in an Electron window, and diagrams live in your files. Opening a
 `.mmd` file with the desktop app loads it directly (the installer registers
